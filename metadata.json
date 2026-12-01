@@ -1,0 +1,6 @@
+{
+  "name": "Alder Lane — 3D Residential World",
+  "description": "Compact photorealistic 3D residential neighborhood with three architectural homes, furnished interiors, third-person exploration, and day-night lighting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

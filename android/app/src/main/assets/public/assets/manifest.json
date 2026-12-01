@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "project": "Alder Lane — 3D Adult Life Simulation",
+  "directories": {
+    "characters": "/assets/characters/",
+    "buildings": "/assets/buildings/",
+    "interiors": "/assets/interiors/",
+    "furniture": "/assets/furniture/",
+    "vegetation": "/assets/vegetation/",
+    "textures": "/assets/textures/",
+    "animations": "/assets/animations/"
+  },
+  "notes": "No external photorealistic GLB character or prop packs are bundled yet; all url entries stay null so runtime boot produces zero 404 errors. Place licensed GLB/glTF files into the directories above and set their url below, or import them live via Pause -> 3D Assets.",
+  "environmentSlots": {
+    "vehicle_sedan": {
+      "expectedPath": "/assets/furniture/vehicle_sedan.glb",
+      "url": null
+    },
+    "vehicle_hatchback": {
+      "expectedPath": "/assets/furniture/vehicle_hatchback.glb",
+      "url": null
+    },
+    "vehicle_suv": {
+      "expectedPath": "/assets/furniture/vehicle_suv.glb",
+      "url": null
+    },
+    "furniture_sofa": {
+      "expectedPath": "/assets/furniture/living_sofa.glb",
+      "url": null
+    },
+    "furniture_bed": {
+      "expectedPath": "/assets/furniture/master_bed.glb",
+      "url": null
+    },
+    "vegetation_tree": {
+      "expectedPath": "/assets/vegetation/specimen_tree.glb",
+      "url": null
+    }
+  }
+}

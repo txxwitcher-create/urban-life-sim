@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "referenceSheet": "/assets/aistudio/file_0000000059548211946372db6cd0081e_b407657a.png",
+  "notes": "Place compatible rigged realistic human GLB/glTF character models under /public/assets/models/characters/ and set each slot's url below, or import local .glb files directly at runtime from Pause -> 3D Assets.",
+  "characters": {
+    "protagonist": {
+      "displayName": "Daniel Cole",
+      "role": "Male Protagonist",
+      "lockedAge": 26,
+      "expectedPath": "/assets/models/characters/daniel_cole.glb",
+      "url": null,
+      "targetHeightMeters": 1.82
+    },
+    "neighbor": {
+      "displayName": "Claire Bennett",
+      "role": "Female Neighbor (14 Alder Ln)",
+      "lockedAge": 35,
+      "expectedPath": "/assets/models/characters/claire_bennett.glb",
+      "url": null,
+      "targetHeightMeters": 1.68
+    },
+    "resident": {
+      "displayName": "Hannah Mercer",
+      "role": "Household Member (15 Alder Ln)",
+      "lockedAge": 35,
+      "expectedPath": "/assets/models/characters/hannah_mercer.glb",
+      "url": null,
+      "targetHeightMeters": 1.66
+    },
+    "housekeeper": {
+      "displayName": "Nadia Lin",
+      "role": "Housekeeper (15 Alder Ln)",
+      "lockedAge": 30,
+      "expectedPath": "/assets/models/characters/nadia_lin.glb",
+      "url": null,
+      "targetHeightMeters": 1.64
+    }
+  },
+  "sharedAnimationPackUrl": null,
+  "environmentOverrides": {
+    "trees": null,
+    "vehicles": null,
+    "furniture": null
+  }
+}

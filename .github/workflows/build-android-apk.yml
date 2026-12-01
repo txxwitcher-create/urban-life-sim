@@ -1,0 +1,77 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21 (Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build production web bundle
+        run: npm run build
+
+      - name: Sync Capacitor Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Build debug Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare downloadable APK file
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk AlderLane-Android.apk
+          ls -lh AlderLane-Android.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlderLane-Android-APK
+          path: AlderLane-Android.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release with direct APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-apk-latest
+          name: Alder Lane Android APK (Latest)
+          body: |
+            Direct Android APK build of **Alder Lane** — installable directly from your Android browser with no PC and no USB debugging required.
+
+            1. Tap **AlderLane-Android.apk** below to download on your phone.
+            2. Open the downloaded file in your Downloads app or Chrome notification.
+            3. If Android asks, allow **Install unknown apps** for Chrome / Files and tap **Install**.
+          files: AlderLane-Android.apk
+          make_latest: true

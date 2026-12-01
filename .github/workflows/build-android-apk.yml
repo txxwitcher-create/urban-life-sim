@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -47,20 +48,17 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Ensure Android SDK 35 components and licenses
-        run: |
-          if command -v sdkmanager >/dev/null 2>&1; then
-            set +o pipefail
-            yes | sdkmanager --licenses >/dev/null 2>&1 || true
-            set -o pipefail
-            sdkmanager "platforms;android-35" "build-tools;35.0.0"
-          fi
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
+          accept-android-sdk-licenses: true
 
       - name: Install dependencies with Bun
         run: |
           if ! bun install --frozen-lockfile; then
-            echo "::warning::bun install --frozen-lockfile failed; retrying with bun install"
+            echo "::warning::Frozen Bun install failed; retrying"
             bun install
           fi
 
@@ -105,8 +103,8 @@ jobs:
 
           ### Install on Android
           1. Tap **AlderLane-Android.apk** under **Assets** below to download on your phone.
-          2. Open the downloaded file from Chrome notifications or your **Files / Downloads** app.
-          3. If Android prompts, allow **Install unknown apps** for Chrome / Files and tap **Install**.
+          2. Open the downloaded file from Chrome notifications or your Files / Downloads app.
+          3. If Android prompts, allow Install unknown apps for Chrome / Files and tap Install.
           EOF
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then

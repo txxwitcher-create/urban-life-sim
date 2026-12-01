@@ -46,19 +46,27 @@ jobs:
           java-version: 21
           cache: gradle
 
+      # Setup command-line tools and accept Android licenses.
+      # Do not install SDK packages in this step.
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+          packages: ''
           accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+
+      # Install SDK packages separately to avoid the previous package setup failure.
+      - name: Install Android SDK 35
+        run: |
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Install dependencies with Bun
         run: |
           if ! bun install --frozen-lockfile; then
-            echo "::warning::Frozen Bun install failed; retrying"
+            echo "::warning::Frozen Bun install failed; retrying with bun install"
             bun install
           fi
 
@@ -123,3 +131,4 @@ jobs:
           fi
 
           rm -f release-notes.md
+          

@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-android-apk-release
+  cancel-in-progress: true
+
 jobs:
   build-android-apk:
     runs-on: ubuntu-latest
@@ -16,42 +20,69 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock', 'package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
 
       - name: Setup Java 21 (Android Gradle)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install npm dependencies
-        run: npm ci
+      - name: Ensure Android SDK 35 components and licenses
+        run: |
+          if command -v sdkmanager >/dev/null 2>&1; then
+            set +o pipefail
+            yes | sdkmanager --licenses >/dev/null 2>&1 || true
+            set -o pipefail
+            sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          fi
+
+      - name: Install dependencies with Bun
+        run: |
+          if ! bun install --frozen-lockfile; then
+            echo "::warning::bun install --frozen-lockfile failed; retrying with bun install"
+            bun install
+          fi
 
       - name: Build production web bundle
-        run: npm run build
+        run: bun run build
 
       - name: Sync Capacitor Android project
         run: |
           if [ ! -d "android" ]; then
-            npx cap add android
+            bunx cap add android
           fi
-          npx cap sync android
+          bunx cap sync android
 
       - name: Build debug Android APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Prepare downloadable APK file
         run: |
+          test -f android/app/build/outputs/apk/debug/app-debug.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk AlderLane-Android.apk
           ls -lh AlderLane-Android.apk
 
@@ -60,18 +91,37 @@ jobs:
         with:
           name: AlderLane-Android-APK
           path: AlderLane-Android.apk
+          if-no-files-found: error
           retention-days: 30
 
-      - name: Publish GitHub Release with direct APK download
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: android-apk-latest
-          name: Alder Lane Android APK (Latest)
-          body: |
-            Direct Android APK build of **Alder Lane** — installable directly from your Android browser with no PC and no USB debugging required.
+      - name: Publish or update GitHub Release with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: android-apk-latest
+          RELEASE_TITLE: Alder Lane Android APK (Latest)
+        run: |
+          cat <<'EOF' > release-notes.md
+          Direct Android debug APK build of **Alder Lane** — installable directly from your Android phone browser with no PC and no USB debugging required.
 
-            1. Tap **AlderLane-Android.apk** below to download on your phone.
-            2. Open the downloaded file in your Downloads app or Chrome notification.
-            3. If Android asks, allow **Install unknown apps** for Chrome / Files and tap **Install**.
-          files: AlderLane-Android.apk
-          make_latest: true
+          ### Install on Android
+          1. Tap **AlderLane-Android.apk** under **Assets** below to download on your phone.
+          2. Open the downloaded file from Chrome notifications or your **Files / Downloads** app.
+          3. If Android prompts, allow **Install unknown apps** for Chrome / Files and tap **Install**.
+          EOF
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" AlderLane-Android.apk --clobber
+            gh release edit "$RELEASE_TAG" \
+              --title "$RELEASE_TITLE" \
+              --notes-file release-notes.md \
+              --draft=false \
+              --latest
+          else
+            gh release create "$RELEASE_TAG" AlderLane-Android.apk \
+              --title "$RELEASE_TITLE" \
+              --notes-file release-notes.md \
+              --target "${{ github.sha }}" \
+              --latest
+          fi
+
+          rm -f release-notes.md
